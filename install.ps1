@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Install tg-dlp on Windows.
 .DESCRIPTION
@@ -35,16 +35,16 @@ $arch = switch ($env:PROCESSOR_ARCHITECTURE) {
 
 # --- Resolve version ---
 if ($Version -eq "latest") {
-    Write-Host "🔍 Fetching latest release..." -ForegroundColor Cyan
+    Write-Host "- Fetching latest release..." -ForegroundColor Cyan
     $release = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest"
     $Version = $release.tag_name
 }
 
-$VersionClean = $Version.TrimStart("v")
-$Archive = "${Binary}_${VersionClean}_windows_${arch}.zip"
+# $VersionClean = $Version.TrimStart("v")
+$Archive = "${Binary}_windows_x64.zip"  # ဒါမှမဟုတ် အမှန်တကယ် ဖိုင်နာမည်အတိုင်း
 $DownloadUrl = "https://github.com/$Repo/releases/download/$Version/$Archive"
 
-Write-Host "📦 Downloading $Archive..." -ForegroundColor Cyan
+Write-Host "- Downloading $Archive..." -ForegroundColor Cyan
 
 # --- Create temp dir ---
 $tmpDir = Join-Path $env:TEMP "tg-dlp-install-$(Get-Random)"
@@ -54,7 +54,7 @@ try {
     $tmpZip = Join-Path $tmpDir $Archive
     Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
 
-    Write-Host "📂 Extracting..." -ForegroundColor Cyan
+    Write-Host "- Extracting..." -ForegroundColor Cyan
     Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
 
     # Find binary
@@ -69,12 +69,12 @@ try {
     $dest = Join-Path $InstallDir "$Binary.exe"
     Copy-Item -Path $exe.FullName -Destination $dest -Force
 
-    Write-Host "✅ Installed to $dest" -ForegroundColor Green
+    Write-Host "- Installed to $dest" -ForegroundColor Green
 
     # --- Add to user PATH if missing ---
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     if ($userPath -notlike "*$InstallDir*") {
-        Write-Host "🔧 Adding $InstallDir to user PATH..." -ForegroundColor Cyan
+        Write-Host "- Adding $InstallDir to user PATH..." -ForegroundColor Cyan
         [Environment]::SetEnvironmentVariable(
             "Path",
             "$userPath;$InstallDir",
