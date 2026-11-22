@@ -68,8 +68,9 @@ fi
 
 # ---- Download URL ဖန်တီးခြင်း ----
 # Termux အတွက် Android binary ရှိမရှိ စစ်ဆေးပါ
+# Android ဆိုပေမယ့် Termux မှာမို့ linux binary သုံးလို့ရ
 if [[ "$OS" == "android" ]]; then
-    ARCHIVE="${BINARY}_android_${ARCH}.tar.gz"
+    ARCHIVE="${BINARY}_linux_${ARCH}.tar.gz"
 else
     ARCHIVE="${BINARY}_${OS}_${ARCH}.tar.gz"
 fi
