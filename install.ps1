@@ -4,18 +4,21 @@
 .DESCRIPTION
     Downloads the latest release binary from GitHub and installs to
     $env:LOCALAPPDATA\tg-dlp, then adds it to the user PATH.
-.PARAMETER Version
-    Release version to install (default: latest).
-.PARAMETER InstallDir
-    Custom install directory (default: $env:LOCALAPPDATA\tg-dlp).
 .EXAMPLE
-    iwr -useb https://raw.githubusercontent.com/YawStar/tg-dlp/main/scripts/install.ps1 | iex
+    iwr -useb https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1 | iex
 #>
 
-param(
-    [string]$Version = "latest",
-    [string]$InstallDir = "$env:LOCALAPPDATA\tg-dlp"
-)
+# --- Parse Arguments for iwr | iex ---
+$Version = "latest"
+$InstallDir = "$env:LOCALAPPDATA\tg-dlp"
+
+if ($args.Count -gt 0) {
+    if ($args[0] -eq "-Version" -and $args.Count -gt 1) { $Version = $args[1] }
+    if ($args[0] -eq "-InstallDir" -and $args.Count -gt 1) { $InstallDir = $args[1] }
+    if ($args.Count -gt 2) {
+        if ($args[2] -eq "-InstallDir" -and $args.Count -gt 3) { $InstallDir = $args[3] }
+    }
+}
 
 $ErrorActionPreference = "Stop"
 
