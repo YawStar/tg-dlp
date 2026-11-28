@@ -19,15 +19,19 @@ Write-Host "- Uninstalling $Binary..." -ForegroundColor Cyan
 $removedAny = $false
 
 if (Test-Path -LiteralPath $exePath) {
-    Remove-Item -LiteralPath $exePath -Force
-    Write-Host "  Removed $exePath" -ForegroundColor Green
-    $removedAny = $true
+    try {
+        Remove-Item -LiteralPath $exePath -Force
+        Write-Host "  Removed $exePath" -ForegroundColor Green
+        $removedAny = $true
+    } catch {
+        throw "Failed to remove '$exePath'. Close any running $Binary.exe process and try again. Details: $($_.Exception.Message)"
+    }
 }
 
 if (Test-Path -LiteralPath $InstallDir) {
     $remaining = @(Get-ChildItem -LiteralPath $InstallDir -Force -ErrorAction SilentlyContinue)
     if ($remaining.Count -eq 0) {
-        Remove-Item -LiteralPath $InstallDir -Force
+        Remove-Item -LiteralPath $InstallDir -Force -ErrorAction SilentlyContinue
         Write-Host "  Removed empty directory $InstallDir" -ForegroundColor Green
     } else {
         Write-Host "  Left directory $InstallDir intact because additional files exist:" -ForegroundColor Yellow

@@ -10,6 +10,12 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+} catch {
+    # Ignore if managed by OS policy
+}
+
 $Repo = "YawStar/tg-dlp"
 $Binary = "tg-dlp"
 $InstallDir = Join-Path $env:LOCALAPPDATA "tg-dlp"
@@ -74,13 +80,17 @@ try {
         throw "Failed to extract '$Archive': $($_.Exception.Message)"
     }
 
-    $exe = Get-ChildItem -Path $extractDir -Filter "$Binary.exe" -Recurse -File | Select-Object -First 1
+    $targetExeName = "$Binary.exe"
+    $exe = Get-ChildItem -LiteralPath $extractDir -Recurse -File |
+        Where-Object { $_.Name.Equals($targetExeName, [System.StringComparison]::OrdinalIgnoreCase) } |
+        Select-Object -First 1
+
     if (-not $exe) {
-        throw "Could not find '$Binary.exe' in '$Archive'."
+        throw "Could not find '$targetExeName' in '$Archive'."
     }
 
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-    $dest = Join-Path $InstallDir "$Binary.exe"
+    $dest = Join-Path $InstallDir $targetExeName
     Copy-Item -LiteralPath $exe.FullName -Destination $dest -Force
     Write-Host "- Installed to $dest" -ForegroundColor Green
 
