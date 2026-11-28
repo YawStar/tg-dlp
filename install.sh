@@ -103,15 +103,18 @@ if [[ ! -s "${TMP_DIR}/${ARCHIVE}" ]]; then
     exit 1
 fi
 
-if ! gzip -t "${TMP_DIR}/${ARCHIVE}" 2>/dev/null; then
-    echo "Error: Downloaded file '${ARCHIVE}' is not a valid gzip archive (possible HTML/proxy response or incomplete download)." >&2
+echo "- Extracting..."
+if gzip -t "${TMP_DIR}/${ARCHIVE}" 2>/dev/null; then
+    tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "$TMP_DIR"
+elif tar -tf "${TMP_DIR}/${ARCHIVE}" >/dev/null 2>&1; then
+    echo "- Notice: '${ARCHIVE}' is an uncompressed tar archive; extracting with tar -xf..."
+    tar -xf "${TMP_DIR}/${ARCHIVE}" -C "$TMP_DIR"
+else
+    echo "Error: Downloaded file '${ARCHIVE}' is neither a valid gzip archive nor a valid tar archive." >&2
     head -c 200 "${TMP_DIR}/${ARCHIVE}" >&2 || true
     echo "" >&2
     exit 1
 fi
-
-echo "- Extracting..."
-tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "$TMP_DIR"
 
 BIN_PATH="$(find "$TMP_DIR" -maxdepth 3 -type f -name "$BINARY" | head -n1)"
 if [[ -z "$BIN_PATH" ]]; then
