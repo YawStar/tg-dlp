@@ -72,7 +72,7 @@ fi
 if [[ "$VERSION" == "latest" ]]; then
     echo "- Fetching latest release..."
     RELEASE_JSON="$(curl -fsSL -H "User-Agent: ${BINARY}-installer" "https://api.github.com/repos/${REPO}/releases/latest")"
-    VERSION="$(printf '%s\n' "$RELEASE_JSON" | grep -E '"tag_name":' | head -n1 | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')"
+    VERSION="$(printf '%s\n' "$RELEASE_JSON" | grep -oE '"tag_name"[[:space:]]*:[[:space:]]*"[^"]+"' | head -n1 | sed -E 's/.*"([^"]+)"/\1/')"
     if [[ -z "$VERSION" ]]; then
         echo "Error: Could not determine latest version." >&2
         exit 1
@@ -82,7 +82,7 @@ else
 fi
 
 ARCHIVE="${BINARY}_${OS_ASSET}_${ARCH}.tar.gz"
-URL="$(printf '%s\n' "$RELEASE_JSON" | grep -E '"browser_download_url":' | grep -F "/${ARCHIVE}\"" | head -n1 | sed -E 's/.*"browser_download_url": *"([^"]+)".*/\1/')"
+URL="$(printf '%s\n' "$RELEASE_JSON" | grep -oE "https://[^\"[:space:]]+/${ARCHIVE}" | head -n1 || true)"
 
 if [[ -z "$URL" ]]; then
     URL="https://github.com/${REPO}/releases/download/${VERSION}/${ARCHIVE}"
@@ -111,8 +111,6 @@ elif tar -tf "${TMP_DIR}/${ARCHIVE}" >/dev/null 2>&1; then
     tar -xf "${TMP_DIR}/${ARCHIVE}" -C "$TMP_DIR"
 else
     echo "Error: Downloaded file '${ARCHIVE}' is neither a valid gzip archive nor a valid tar archive." >&2
-    head -c 200 "${TMP_DIR}/${ARCHIVE}" >&2 || true
-    echo "" >&2
     exit 1
 fi
 
