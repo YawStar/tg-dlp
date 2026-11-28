@@ -30,7 +30,7 @@ English | <a href="README_my.md">မြန်မာ</a>
 - [✨ Features](#-features)
 - [📸 Preview](#-preview)
 - [📦 Installation](#-installation)
-- [🧹 Uninstallation](#uninstallation)
+- [🧹 Uninstallation](#-uninstallation)
 - [🚀 Quick Start](#-quick-start)
 - [📖 Command Reference](#-command-reference)
 - [⚙️ Global Options](#️-global-options)
@@ -76,14 +76,12 @@ Here is how `tg-dlp` looks in action:
 
 ```powershell
 irm https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1 | iex
-
 ```
 
 #### Linux / macOS / Termux
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh | bash
-
 ```
 
 Download the latest compiled binary for your OS from the [Releases](https://www.google.com/search?q=https://github.com/YawStar/tg-dlp/releases) page.
@@ -126,14 +124,12 @@ docker run --rm -it \
 
 ```powershell
 irm https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1 | iex
-
 ```
 
 #### Linux / macOS / Termux
 
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh | bash
-
 ```
 
 ---

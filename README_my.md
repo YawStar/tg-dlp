@@ -28,16 +28,16 @@
 ## 📑 မာတိကာ
 
 - [✨ အင်္ဂါရပ်များ](#-အင်္ဂါရပ်များ)
-- [📸 ကြိုတင်ကြည့်ရှုရန်](#-ကြိုတင်ကြည့်ရှုရန်)
-- [📦 တပ်ဆင်ခြင်း](#-တပ်ဆင်ခြင်း)
-- [🧹 ဖယ်ရှားခြင်း](#uninstallation)
-- [🚀 အမြန်စတင်ခြင်း](#-အမြန်စတင်ခြင်း)
-- [📖 Command လမ်းညွှန်](#-command-လမ်းညွှန်)
-- [⚙️ အထွေထွေ ရွေးချယ်စရာများ](#️-အထွေထွေ-ရွေးချယ်စရာများ)
-- [🔍 Command အလိုက် ရွေးချယ်စရာများ](#-command-အလိုက်-ရွေးချယ်စရာများ)
-- [🔐 လုံခြုံရေးနှင့် ကိုယ်ရေးကိုယ်တာ](#-လုံခြုံရေးနှင့်-ကိုယ်ရေးကိုယ်တာ)
-- [🛠️ ဖွံ့ဖြိုးတိုးတက်ရေး](#️-ဖွံ့ဖြိုးတိုးတက်ရေး)
-- [📄 လိုင်စင်](#-လိုင်စင်)
+- [📸 အစမ်းကြည့်ရှုရန် (Preview)](#-အစမ်းကြည့်ရှုရန်-preview)
+- [📦 တပ်ဆင်ခြင်း (Installation)](#-တပ်ဆင်ခြင်း-installation)
+- [🧹 ဖယ်ရှားခြင်း (Uninstallation)](#-ဖယ်ရှားခြင်း-uninstallation)
+- [🚀 ချက်ခြင်းစတင်အသုံးပြု (Quick Start)](#-ချက်ခြင်းစတင်အသုံးပြု-quick-start)
+- [📖 Command လမ်းညွှန် (Command Reference)](#-command-လမ်းညွှန်-command-reference)
+- [⚙️ အထွေထွေ ရွေးချယ်စရာများ (Global Options)](#️-အထွေထွေ-ရွေးချယ်စရာများ-global-options)
+- [🔍 Command အလိုက် ရွေးချယ်စရာများ (Command-Specific Options)](#-command-အလိုက်-ရွေးချယ်စရာများ-command-specific-options)
+- [🔐 လုံခြုံရေးနှင့် ကိုယ်ရေးကိုယ်တာ (Security & Privacy)](#-လုံခြုံရေးနှင့်-ကိုယ်ရေးကိုယ်တာ-security--privacy)
+- [🛠️ ဖွံ့ဖြိုးတိုးတက်ရေး (Development)](#️-ဖွံ့ဖြိုးတိုးတက်ရေး-development)
+- [📄 လိုင်စင် (License)](#-လိုင်စင်-license)
 
 ---
 
@@ -76,14 +76,12 @@
 
 ```powershell
 irm https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1 | iex
-
 ```
 
 #### Linux / macOS / Termux
 
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh | bash
-
 ```
 
 သင့်စနစ်အတွက် နောက်ဆုံးထွက် Binary ဖိုင်ကို [Releases](https://www.google.com/search?q=https://github.com/YawStar/tg-dlp/releases) စာမျက်နှာမှ ဒေါင်းလုဒ်ဆွဲနိုင်ပါသည်။
@@ -126,14 +124,12 @@ docker run --rm -it \
 
 ```powershell
 irm https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1 | iex
-
 ```
 
 #### Linux / macOS / Termux
 
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh | bash
-
 ```
 
 ---
