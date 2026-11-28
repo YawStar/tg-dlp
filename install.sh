@@ -25,9 +25,10 @@ if [[ -n "${PREFIX:-}" && "$PREFIX" == *"com.termux"* ]]; then
     IS_TERMUX=true
 fi
 
+# Termux uses Linux release binaries (never an "android" asset name).
 if [[ "$IS_TERMUX" == true ]]; then
     OS_ASSET="linux"
-    OS_LABEL="android-termux"
+    OS_LABEL="termux-linux"
 else
     case "$UNAME_S" in
         linux)
@@ -36,7 +37,7 @@ else
             ;;
         darwin)
             OS_ASSET="macOS"
-            OS_LABEL="darwin"
+            OS_LABEL="macOS"
             ;;
         *)
             echo "Error: Unsupported OS: $UNAME_S" >&2
@@ -97,10 +98,22 @@ if ! curl -fsSL -H "User-Agent: ${BINARY}-installer" "$URL" -o "${TMP_DIR}/${ARC
     exit 1
 fi
 
+if [[ ! -s "${TMP_DIR}/${ARCHIVE}" ]]; then
+    echo "Error: Downloaded archive '${ARCHIVE}' is empty." >&2
+    exit 1
+fi
+
+if ! gzip -t "${TMP_DIR}/${ARCHIVE}" 2>/dev/null; then
+    echo "Error: Downloaded file '${ARCHIVE}' is not a valid gzip archive (possible HTML/proxy response or incomplete download)." >&2
+    head -c 200 "${TMP_DIR}/${ARCHIVE}" >&2 || true
+    echo "" >&2
+    exit 1
+fi
+
 echo "- Extracting..."
 tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "$TMP_DIR"
 
-BIN_PATH="$(find "$TMP_DIR" -type f -name "$BINARY" | head -n1)"
+BIN_PATH="$(find "$TMP_DIR" -maxdepth 3 -type f -name "$BINARY" | head -n1)"
 if [[ -z "$BIN_PATH" ]]; then
     echo "Error: Could not find $BINARY in the archive." >&2
     exit 1
