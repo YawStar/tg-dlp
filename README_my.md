@@ -75,14 +75,14 @@
 #### Windows (PowerShell)
 
 ```powershell
-irm [https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1](https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1) | iex
+irm https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1 | iex
 
 ```
 
 #### Linux / macOS / Termux
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh](https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh) | bash
+curl -fsSL "https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh | bash
 
 ```
 
@@ -125,14 +125,14 @@ docker run --rm -it \
 #### Windows (PowerShell)
 
 ```powershell
-irm [https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1](https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1) | iex
+irm https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1 | iex
 
 ```
 
 #### Linux / macOS / Termux
 
 ```bash
-curl -fsSL [https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh](https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh) | bash
+curl -fsSL "https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh | bash
 
 ```
 
