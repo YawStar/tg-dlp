@@ -4,22 +4,19 @@
 .DESCRIPTION
     Downloads a GitHub release archive for the detected Windows architecture,
     installs tg-dlp.exe into LocalAppData\tg-dlp, and updates the user PATH safely.
-.EXAMPLE
-    & .\install.ps1 -Version latest -InstallDir "$env:LOCALAPPDATA\tg-dlp"
 #>
-
-[CmdletBinding()]
-param (
-    [string]$Version = "latest",
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "tg-dlp"),
-    [string]$AssetName = ""
-)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $Repo = "YawStar/tg-dlp"
 $Binary = "tg-dlp"
+
+# Optional overrides via environment variables when piped into iex:
+# $env:TG_DLP_VERSION, $env:TG_DLP_INSTALL_DIR, $env:TG_DLP_ASSET_NAME
+$Version = if (-not [string]::IsNullOrWhiteSpace($env:TG_DLP_VERSION)) { $env:TG_DLP_VERSION.Trim() } else { "latest" }
+$InstallDir = if (-not [string]::IsNullOrWhiteSpace($env:TG_DLP_INSTALL_DIR)) { $env:TG_DLP_INSTALL_DIR.Trim() } else { Join-Path $env:LOCALAPPDATA "tg-dlp" }
+$AssetName = if (-not [string]::IsNullOrWhiteSpace($env:TG_DLP_ASSET_NAME)) { $env:TG_DLP_ASSET_NAME.Trim() } else { "" }
 
 # --- 1. Detect Architecture (handle 32-bit host process on 64-bit OS) ---
 $rawArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
@@ -45,7 +42,6 @@ try {
     throw "Failed to resolve release version '$Version' for $Repo : $($_.Exception.Message)"
 }
 
-# Release asset name format: adjust if your GitHub release zip uses a different naming convention
 $Archive = if ([string]::IsNullOrWhiteSpace($AssetName)) {
     "${Binary}_windows_${arch}.zip"
 } else {
@@ -126,7 +122,6 @@ try {
         Write-Host "- '$normalizedInstallDir' is already in User PATH." -ForegroundColor DarkGray
     }
 
-    # Also expose in current PowerShell session if missing
     $sessionEntries = @(
         ($env:Path -split ';') |
         ForEach-Object { $_.Trim() } |
