@@ -3,7 +3,8 @@
     Install latest tg-dlp on Windows.
 .DESCRIPTION
     Fetches the latest GitHub release for tg-dlp, downloads the matching
-    Windows archive, installs tg-dlp.exe into LocalAppData\tg-dlp, and updates user PATH.
+    Windows zip archive (x64, arm64, or x86), installs tg-dlp.exe into
+    LocalAppData\tg-dlp, and updates the user PATH.
 #>
 
 Set-StrictMode -Version Latest
@@ -13,17 +14,18 @@ $Repo = "YawStar/tg-dlp"
 $Binary = "tg-dlp"
 $InstallDir = Join-Path $env:LOCALAPPDATA "tg-dlp"
 
-# --- 1. Detect Architecture ---
+# --- 1. Detect Windows Architecture ---
 $rawArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
-$arch = switch ($rawArch.ToUpperInvariant()) {
-    "AMD64" { "amd64" }
+$archSuffix = switch ($rawArch.ToUpperInvariant()) {
+    "AMD64" { "x64" }
     "ARM64" { "arm64" }
+    "X86"   { "x86" }
     default {
         throw "Unsupported Windows architecture: $rawArch"
     }
 }
 
-# --- 2. Fetch Latest Release & Matching Asset ---
+# --- 2. Fetch Latest Release & Matching Windows Asset ---
 try {
     Write-Host "- Fetching latest release..." -ForegroundColor Cyan
     $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ "User-Agent" = "$Binary-installer" }
@@ -35,18 +37,13 @@ if (-not $release -or -not $release.assets) {
     throw "Latest release has no downloadable assets."
 }
 
-$expectedSuffix = "_windows_${arch}.zip"
-$asset = $release.assets | Where-Object { $_.name -like "*$expectedSuffix" } | Select-Object -First 1
-
-if (-not $asset) {
-    $asset = $release.assets | Where-Object { $_.name -like "*windows*.zip" } | Select-Object -First 1
-}
+$Archive = "${Binary}_windows_${archSuffix}.zip"
+$asset = $release.assets | Where-Object { $_.name -eq $Archive } | Select-Object -First 1
 
 if (-not $asset -or -not $asset.browser_download_url) {
-    throw "No Windows zip asset found in latest release ($($release.tag_name))."
+    throw "Asset '$Archive' not found in latest release ($($release.tag_name))."
 }
 
-$Archive = [string]$asset.name
 $DownloadUrl = [string]$asset.browser_download_url
 
 # --- 3. Download, Extract, and Install ---
