@@ -17,72 +17,83 @@ BINARY="tg-dlp"
 VERSION="${TGDLP_VERSION:-latest}"
 
 # ---- Detect OS / Arch / Termux ----
-OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
-ARCH="$(uname -m)"
+UNAME_S="$(uname -s | tr '[:upper:]' '[:lower:]')"
+RAW_ARCH="$(uname -m)"
 
-# Termux ဟုတ်/မဟုတ် စစ်ဆေးခြင်း
 IS_TERMUX=false
 if [[ -n "${PREFIX:-}" && "$PREFIX" == *"com.termux"* ]]; then
     IS_TERMUX=true
-    OS="android"
 fi
 
-# OS နှင့် Arch ကို သတ်မှတ်ခြင်း
-case "$OS" in
-    linux|darwin|android) ;;
-    *)
-        echo "Error: Unsupported OS: $OS" >&2
-        exit 1
-        ;;
-esac
+if [[ "$IS_TERMUX" == true ]]; then
+    OS_ASSET="linux"
+    OS_LABEL="android-termux"
+else
+    case "$UNAME_S" in
+        linux)
+            OS_ASSET="linux"
+            OS_LABEL="linux"
+            ;;
+        darwin)
+            OS_ASSET="macOS"
+            OS_LABEL="darwin"
+            ;;
+        *)
+            echo "Error: Unsupported OS: $UNAME_S" >&2
+            exit 1
+            ;;
+    esac
+fi
 
-case "$ARCH" in
+case "$RAW_ARCH" in
     x86_64|amd64) ARCH="amd64" ;;
     arm64|aarch64) ARCH="arm64" ;;
+    armv7l|armv7) ARCH="armv7" ;;
+    armv6l|armv6) ARCH="armv6" ;;
+    armv5l|armv5) ARCH="armv5" ;;
+    i386|i686) ARCH="i386" ;;
     *)
-        echo "Error: Unsupported architecture: $ARCH" >&2
+        echo "Error: Unsupported architecture: $RAW_ARCH" >&2
         exit 1
         ;;
 esac
 
-# ---- Install Directory သတ်မှတ်ခြင်း ----
+# ---- Install Directory ----
 if [[ -n "${TGDLP_INSTALL_DIR:-}" ]]; then
     INSTALL_DIR="$TGDLP_INSTALL_DIR"
 elif [[ "$IS_TERMUX" == true ]]; then
-    INSTALL_DIR="$PREFIX/bin"  # Termux အတွက်
+    INSTALL_DIR="${PREFIX}/bin"
 else
-    INSTALL_DIR="/usr/local/bin" # Linux/macOS အတွက်
+    INSTALL_DIR="/usr/local/bin"
 fi
 
-# ---- Resolve latest version ----
+# ---- Fetch Release Metadata ----
 if [[ "$VERSION" == "latest" ]]; then
     echo "- Fetching latest release..."
-    VERSION="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-        | grep -E '"tag_name":' \
-        | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')"
+    RELEASE_JSON="$(curl -fsSL -H "User-Agent: ${BINARY}-installer" "https://api.github.com/repos/${REPO}/releases/latest")"
+    VERSION="$(printf '%s\n' "$RELEASE_JSON" | grep -E '"tag_name":' | head -n1 | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')"
     if [[ -z "$VERSION" ]]; then
         echo "Error: Could not determine latest version." >&2
         exit 1
     fi
-fi
-
-# ---- Download URL ဖန်တီးခြင်း ----
-# Termux အတွက် Android binary ရှိမရှိ စစ်ဆေးပါ
-if [[ "$OS" == "android" ]]; then
-    ARCHIVE="${BINARY}_android_${ARCH}.tar.gz"
 else
-    ARCHIVE="${BINARY}_${OS}_${ARCH}.tar.gz"
+    RELEASE_JSON="$(curl -fsSL -H "User-Agent: ${BINARY}-installer" "https://api.github.com/repos/${REPO}/releases/tags/${VERSION}")"
 fi
 
-URL="https://github.com/${REPO}/releases/download/${VERSION}/${ARCHIVE}"
+ARCHIVE="${BINARY}_${OS_ASSET}_${ARCH}.tar.gz"
+URL="$(printf '%s\n' "$RELEASE_JSON" | grep -E '"browser_download_url":' | grep -F "/${ARCHIVE}\"" | head -n1 | sed -E 's/.*"browser_download_url": *"([^"]+)".*/\1/')"
 
-echo "- Downloading ${ARCHIVE}..."
+if [[ -z "$URL" ]]; then
+    URL="https://github.com/${REPO}/releases/download/${VERSION}/${ARCHIVE}"
+fi
+
+echo "- Downloading ${ARCHIVE} (${VERSION})..."
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-if ! curl -fsSL "$URL" -o "${TMP_DIR}/${ARCHIVE}"; then
+if ! curl -fsSL -H "User-Agent: ${BINARY}-installer" "$URL" -o "${TMP_DIR}/${ARCHIVE}"; then
     echo "Error: Failed to download from $URL" >&2
-    echo "Please check if the release exists and the filename is correct." >&2
+    echo "Please check if release '${VERSION}' and asset '${ARCHIVE}' exist." >&2
     exit 1
 fi
 
@@ -98,18 +109,21 @@ fi
 # ---- Install ----
 if [[ ! -d "$INSTALL_DIR" ]]; then
     echo "- Creating $INSTALL_DIR..."
-    mkdir -p "$INSTALL_DIR" 2>/dev/null || sudo mkdir -p "$INSTALL_DIR"
+    if [[ -w "$(dirname "$INSTALL_DIR")" ]] || [[ "$IS_TERMUX" == true ]]; then
+        mkdir -p "$INSTALL_DIR"
+    else
+        sudo mkdir -p "$INSTALL_DIR"
+    fi
 fi
 
-# Termux မဟုတ်ရင် sudo လိုအပ်နိုင်တယ်
-if [[ -w "$INSTALL_DIR" ]]; then
+if [[ -w "$INSTALL_DIR" ]] || [[ "$IS_TERMUX" == true ]]; then
     install -m 0755 "$BIN_PATH" "${INSTALL_DIR}/${BINARY}"
 else
     echo "- Requesting sudo to install to $INSTALL_DIR..."
     sudo install -m 0755 "$BIN_PATH" "${INSTALL_DIR}/${BINARY}"
 fi
 
-echo "- Installed to ${INSTALL_DIR}/${BINARY}"
+echo "- Installed to ${INSTALL_DIR}/${BINARY} (${OS_LABEL})"
 
 # ---- Verify ----
 if command -v "$BINARY" >/dev/null 2>&1; then
