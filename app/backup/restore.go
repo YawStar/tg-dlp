@@ -5,10 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"sort"
 	"time"
 
 	"github.com/gotd/td/telegram/message"
 	"github.com/gotd/td/tg"
+
+	"tg-dlp/pkg/telegram"
 )
 
 // RestoreChat reads a JSON file and sends messages to the target channel.
@@ -23,6 +26,9 @@ func RestoreChat(ctx context.Context, api *tg.Client, targetChannel *tg.InputCha
 	if err := json.NewDecoder(file).Decode(&messages); err != nil {
 		return fmt.Errorf("cannot parse JSON: %w", err)
 	}
+
+	// Exports are newest-first; restore oldest-first so the chat keeps its order.
+	sort.SliceStable(messages, func(i, j int) bool { return messages[i].ID < messages[j].ID })
 
 	fmt.Printf("📤 Restoring %d messages...\n", len(messages))
 
@@ -54,8 +60,10 @@ func RestoreChat(ctx context.Context, api *tg.Client, targetChannel *tg.InputCha
 			}
 		}
 
-		_, err := sender.To(peer).Text(ctx, textToSend)
-		if err != nil {
+		if err := sendText(ctx, sender, peer, textToSend); err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
 			fmt.Printf("\n⚠ Failed to send message %d: %v\n", msg.ID, err)
 			continue
 		}
@@ -66,5 +74,28 @@ func RestoreChat(ctx context.Context, api *tg.Client, targetChannel *tg.InputCha
 	}
 
 	fmt.Printf("\n🎉 Restore complete! Sent %d messages.\n", count)
+	return nil
+}
+const maxTextRunes = 4000 // Telegram limit is 4096 characters per message
+
+// sendText sends text, splitting messages that are too long and waiting
+// out FLOOD_WAIT for each part.
+func sendText(ctx context.Context, sender *message.Sender, peer tg.InputPeerClass, text string) error {
+	runes := []rune(text)
+	for len(runes) > 0 {
+		n := min(len(runes), maxTextRunes)
+		part := string(runes[:n])
+		runes = runes[n:]
+		for {
+			_, err := sender.To(peer).Text(ctx, part)
+			if err == nil {
+				break
+			}
+			if telegram.HandleFloodWaitCtx(ctx, err) {
+				continue
+			}
+			return err
+		}
+	}
 	return nil
 }

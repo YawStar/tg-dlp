@@ -12,7 +12,7 @@ import (
 	"github.com/gotd/td/tg"
 )
 
-var imageExts = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".webp": true}
+var imageExts = map[string]bool{".jpg": true, ".jpeg": true, ".png": true}
 
 // SingleFile uploads one file to peer.
 // Returns nil if the file is filtered out.
@@ -36,17 +36,30 @@ func SingleFile(
 		return nil
 	}
 
+	if info, err := os.Stat(filePath); err == nil && info.Size() == 0 {
+		fmt.Printf("⏭ Skipped (empty file): %s\n", filepath.Base(filePath))
+		return nil
+	}
+
 	fmt.Printf("📤 Uploading: %s\n", filepath.Base(filePath))
 	builder := sender.To(peer)
 
+	sent := false
 	if asPhoto || imageExts["."+ext] {
 		_, err := builder.Upload(message.Upload(func(ctx context.Context, b message.Uploader) (tg.InputFileClass, error) {
 			return b.FromPath(ctx, filePath)
 		})).Photo(ctx)
-		if err != nil {
-			return fmt.Errorf("upload photo failed: %w", err)
+		if err == nil {
+			sent = true
+		} else if ctx.Err() != nil {
+			return ctx.Err()
+		} else {
+			// Photos have size/dimension limits (and --photo may be used on
+			// non-images): fall back to a normal document instead of failing.
+			fmt.Printf("⚠ Photo upload failed (%v), sending as a document instead...\n", err)
 		}
-	} else {
+	}
+	if !sent {
 		file, err := up.FromPath(ctx, filePath)
 		if err != nil {
 			return fmt.Errorf("upload failed: %w", err)

@@ -5,12 +5,15 @@ import (
 	"archive/zip"
 	"bufio"
 	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -109,70 +112,138 @@ func CheckForUpdates() {
 	}
 }
 
+// archiveSuffix returns the release-asset suffix for this OS/arch
+// (names come from .goreleaser.yaml), or "" if there is no build for it.
+func archiveSuffix() string {
+	switch runtime.GOOS {
+	case "windows":
+		switch runtime.GOARCH {
+		case "amd64":
+			return "windows_x64.zip"
+		case "386":
+			return "windows_x86.zip"
+		case "arm64":
+			return "windows_arm64.zip"
+		}
+	case "linux":
+		switch runtime.GOARCH {
+		case "amd64":
+			return "linux_amd64.tar.gz"
+		case "386":
+			return "linux_i386.tar.gz"
+		case "arm64":
+			return "linux_arm64.tar.gz"
+		case "arm":
+			// GOARM is a BUILD setting, not an environment variable of the
+			// running program: read it from the embedded build info.
+			goarm := "7"
+			if info, ok := debug.ReadBuildInfo(); ok {
+				for _, kv := range info.Settings {
+					if kv.Key == "GOARM" && kv.Value != "" {
+						goarm = strings.TrimPrefix(kv.Value, "v")
+					}
+				}
+			}
+			return "linux_armv" + goarm + ".tar.gz"
+		}
+	case "darwin":
+		switch runtime.GOARCH {
+		case "amd64":
+			return "macos_amd64.tar.gz"
+		case "arm64":
+			return "macos_arm64.tar.gz"
+		}
+	}
+	return ""
+}
+
+// expectedChecksum looks the archive up in the release's checksums.txt.
+func expectedChecksum(client *http.Client, release GitHubRelease, assetName string) (string, error) {
+	var url string
+	for _, a := range release.Assets {
+		if strings.EqualFold(a.Name, "checksums.txt") {
+			url = a.BrowserDownloadURL
+		}
+	}
+	if url == "" {
+		return "", fmt.Errorf("release has no checksums.txt")
+	}
+	resp, err := client.Get(url)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("checksums.txt: HTTP %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", err
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 2 && strings.TrimPrefix(fields[1], "*") == assetName {
+			return strings.ToLower(fields[0]), nil
+		}
+	}
+	return "", fmt.Errorf("no checksum listed for %s", assetName)
+}
+
+// CleanupOldBinary removes the "<exe>.old" file left behind by a Windows update.
+func CleanupOldBinary() {
+	if exe, err := os.Executable(); err == nil {
+		_ = os.Remove(exe + ".old")
+	}
+}
+
 // downloadUpdate က Update ကို ဒေါင်းပြီး အစားထိုးပေးပါတယ်
 func downloadUpdate(release GitHubRelease) {
 	osName := runtime.GOOS
-	arch := runtime.GOARCH
-
-	var downloadURL string
-	var expectedName string
-
-	// ⭐ Goreleaser ရဲ့ ဖိုင်နာမည်ပုံစံအတိုင်း ရှာမယ် ⭐
-	// Windows
-	if osName == "windows" {
-		if arch == "amd64" {
-			expectedName = "windows_x64.zip"
-		} else if arch == "386" {
-			expectedName = "windows_x86.zip"
-		} else if arch == "arm64" {
-			expectedName = "windows_arm64.zip"
-		}
-	} else if osName == "linux" {
-		// Linux
-		if arch == "amd64" {
-			expectedName = "linux_amd64.tar.gz"
-		} else if arch == "arm64" {
-			expectedName = "linux_arm64.tar.gz"
-		} else if arch == "arm" {
-			// ARM (armv5, armv6, armv7) အတွက် - GOARM ကို ဖတ်ပြီး ရှာမယ်
-			goarm := os.Getenv("GOARM")
-			if goarm != "" {
-				expectedName = "linux_armv" + goarm + ".tar.gz"
-			} else {
-				// GOARM မရှိရင် default အနေနဲ့ armv7 လို့ ယူဆမယ်
-				expectedName = "linux_armv7.tar.gz"
-			}
-		}
-	} else if osName == "darwin" {
-		// macOS
-		if arch == "amd64" {
-			expectedName = "macos_amd64.tar.gz"
-		} else if arch == "arm64" {
-			expectedName = "macos_arm64.tar.gz"
-		}
-	}
-
-	for _, asset := range release.Assets {
-		if strings.Contains(strings.ToLower(asset.Name), expectedName) {
-			downloadURL = asset.BrowserDownloadURL
-			break
-		}
-	}
-
-	if downloadURL == "" {
-		fmt.Printf("❌ Could not find a suitable archive for your system (%s/%s) in the latest release.\n", osName, arch)
+	expectedName := archiveSuffix()
+	if expectedName == "" {
+		// (The old code used "" here, and strings.Contains(x, "") is always
+		// true, so it would have installed the FIRST asset of the release.)
+		fmt.Printf("❌ No prebuilt release for %s/%s. Please build from source.\n", osName, runtime.GOARCH)
 		return
 	}
 
-	fmt.Printf("📥 Downloading %s...\n", expectedName)
+	var downloadURL, assetName string
+	for _, asset := range release.Assets {
+		if strings.HasSuffix(strings.ToLower(asset.Name), expectedName) {
+			downloadURL, assetName = asset.BrowserDownloadURL, asset.Name
+			break
+		}
+	}
+	if downloadURL == "" {
+		fmt.Printf("❌ Could not find a suitable archive for your system (%s/%s) in the latest release.\n", osName, runtime.GOARCH)
+		return
+	}
 
-	client := http.Client{Timeout: 60 * time.Second}
+	client := &http.Client{Timeout: 5 * time.Minute}
+
+	// Verify the download against the published SHA-256 before replacing the binary.
+	wantSum, sumErr := expectedChecksum(client, release, assetName)
+	if sumErr != nil {
+		fmt.Printf("⚠ Cannot verify the download (%v).\n", sumErr)
+		fmt.Print("  Install WITHOUT verification? [y/N]: ")
+		in, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		if v := strings.ToLower(strings.TrimSpace(in)); v != "y" && v != "yes" {
+			fmt.Println("Update cancelled.")
+			return
+		}
+	}
+
+	fmt.Printf("📥 Downloading %s...\n", assetName)
 	resp, err := client.Get(downloadURL)
 	if err != nil {
 		fmt.Printf("❌ Download failed: %v\n", err)
 		return
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		fmt.Printf("❌ Download failed: HTTP %d\n", resp.StatusCode)
+		return
+	}
 
 	exePath, err := os.Executable()
 	if err != nil {
@@ -180,84 +251,81 @@ func downloadUpdate(release GitHubRelease) {
 		return
 	}
 
-	// Archive ဖိုင်ကို ခေတ္တသိမ်းမယ်
-	var archivePath string
+	archivePath := exePath + ".tar.gz"
 	if strings.HasSuffix(expectedName, ".zip") {
 		archivePath = exePath + ".zip"
-	} else {
-		archivePath = exePath + ".tar.gz"
 	}
-
 	out, err := os.Create(archivePath)
 	if err != nil {
 		fmt.Printf("❌ Could not create archive file: %v\n", err)
 		return
 	}
-	_, err = io.Copy(out, resp.Body)
-	out.Close()
+	hasher := sha256.New()
+	_, err = io.Copy(io.MultiWriter(out, hasher), resp.Body)
+	if cerr := out.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil {
 		fmt.Printf("❌ Failed to save archive: %v\n", err)
+		os.Remove(archivePath)
 		return
+	}
+	if sumErr == nil {
+		if got := hex.EncodeToString(hasher.Sum(nil)); got != wantSum {
+			fmt.Println("❌ Checksum mismatch - the download is corrupt or has been tampered with. Update aborted.")
+			os.Remove(archivePath)
+			return
+		}
+		fmt.Println("🔒 Checksum verified.")
 	}
 
 	fmt.Println("📦 Extracting update...")
 	newExePath := exePath + ".new"
-
-	// ⭐ OS အလိုက် ဖြည့်တဲ့ နည်းလမ်း ကွဲပြားမယ် ⭐
 	if strings.HasSuffix(archivePath, ".zip") {
 		err = extractZip(archivePath, newExePath)
-	} else if strings.HasSuffix(archivePath, ".tar.gz") {
-		err = extractTarGz(archivePath, newExePath)
 	} else {
-		err = fmt.Errorf("unsupported archive format")
-	}
-
-	if err != nil {
-		fmt.Printf("❌ Extraction failed: %v\n", err)
-		os.Remove(archivePath)
-		return
+		err = extractTarGz(archivePath, newExePath)
 	}
 	os.Remove(archivePath)
-
+	if err != nil {
+		fmt.Printf("❌ Extraction failed: %v\n", err)
+		os.Remove(newExePath)
+		return
+	}
 	fmt.Println("✅ Update downloaded and extracted!")
 
-	// ⭐ ဖိုင်အစားထိုးခြင်း ⭐
 	if osName == "windows" {
+		// A running .exe cannot be overwritten, but it can be renamed.
 		oldExePath := exePath + ".old"
-		
-		err := os.Rename(exePath, oldExePath)
-		if err != nil {
+		os.Remove(oldExePath)
+		if err := os.Rename(exePath, oldExePath); err != nil {
 			fmt.Printf("❌ Could not rename current executable: %v\n", err)
 			fmt.Println("   Please close other instances of tg-dlp or run as Administrator.")
-			os.Remove(newExePath) 
+			os.Remove(newExePath)
 			return
 		}
-
-		err = os.Rename(newExePath, exePath)
-		if err != nil {
+		if err := os.Rename(newExePath, exePath); err != nil {
 			fmt.Printf("❌ Could not rename new executable: %v\n", err)
-			os.Rename(oldExePath, exePath) 
+			_ = os.Rename(oldExePath, exePath)
 			return
 		}
-
-		green := "\033[32m"
-		reset := "\033[0m"
-		fmt.Printf("\n%s✅ Update applied successfully!%s\n", green, reset)
+		fmt.Printf("\n\033[32m✅ Update applied successfully!\033[0m\n")
 		fmt.Println("   Please run your command again.")
-		
 		os.Exit(0)
-
-	} else {
-		// Linux / macOS အတွက် (run နေတဲ့ဖိုင်ကို တိုက်ရိုက် အစားထိုးလို့ရတယ်)
-		err = os.Rename(newExePath, exePath)
-		if err != nil {
-			fmt.Printf("❌ Could not replace executable: %v\n", err)
-			fmt.Println("   Try running with sudo or manually replace the file.")
-		} else {
-			os.Chmod(exePath, 0755)
-			fmt.Println("✅ Update applied successfully! Please restart the program.")
-		}
 	}
+
+	if err := os.Chmod(newExePath, 0o755); err != nil {
+		fmt.Printf("❌ Could not make the new executable runnable: %v\n", err)
+		os.Remove(newExePath)
+		return
+	}
+	if err := os.Rename(newExePath, exePath); err != nil {
+		fmt.Printf("❌ Could not replace executable: %v\n", err)
+		fmt.Println("   Try running with sudo or manually replace the file.")
+		os.Remove(newExePath)
+		return
+	}
+	fmt.Println("✅ Update applied successfully! Please restart the program.")
 }
 
 // extractZip က ZIP ဖိုင်ထဲက .exe ကို ဖြည့်ထုတ်ပေးပါတယ်

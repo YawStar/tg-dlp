@@ -125,62 +125,47 @@ Options:
 }
 
 func resolveUploadPeer(ctx context.Context, api *tg.Client, chatStr string) (tg.InputPeerClass, error) {
-	if chatStr == "" {
+	chatStr = strings.TrimSpace(chatStr)
+	if chatStr == "" || strings.EqualFold(chatStr, "me") || strings.EqualFold(chatStr, "self") {
 		fmt.Println("📤 Uploading to Saved Messages...")
 		return &tg.InputPeerSelf{}, nil
 	}
 
-	// Private Link (t.me/c/...) ဖြစ်နေရင် Channel ID ကို ဆွဲထုတ်မယ်
-	if strings.Contains(chatStr, "t.me/c/") {
-		parts := strings.Split(chatStr, "/")
-		for i, p := range parts {
-			if p == "c" && i+1 < len(parts) {
-				idStr := parts[i+1]
-				id, err := strconv.ParseInt(idStr, 10, 64)
-				if err == nil {
-					if id > 0 && id < 1000000000000 {
-						id = int64(1000000000000) + id
-					}
-
-					// Message Link ကနေ Channel ကို ရှာမယ် (AccessHash ပါဝင်လာမယ်)
-					peer := &tg.InputPeerChannel{ChannelID: id, AccessHash: 0}
-					
-					// History ကို ခေါ်ကြည့်မယ် (AccessHash ကို Auto ဖြည့်ပေး)
-					_, err := api.MessagesGetHistory(ctx, &tg.MessagesGetHistoryRequest{
-						Peer:  peer,
-						Limit: 1,
-					})
-					if err == nil {
-						// အောင်မြင်ရင် AccessHash ကို ရှာတွေ့မယ်
-						fmt.Printf("🎯 Target: Private Channel ID %d\n", id)
-						return peer, nil
-					}
-
-					// မရရင် fallback အနေနဲ့ FetchChannelByID ကို ပြန်သုံးမယ်
-					ch, err := tgtg.FetchChannelByID(ctx, api, id)
-					if err != nil {
-						return nil, fmt.Errorf("cannot resolve private channel ID %d: %w", id, err)
-					}
-					fmt.Printf("🎯 Target: Private Channel ID %d\n", id)
-					return &tg.InputPeerChannel{ChannelID: ch.ChannelID, AccessHash: ch.AccessHash}, nil
-				}
-			}
+	// t.me links (public or private)
+	if strings.Contains(chatStr, "t.me/") || strings.Contains(chatStr, "telegram.me/") {
+		li, err := tgtg.ParseLink(chatStr)
+		if err != nil {
+			return nil, err
 		}
+		ch := linkInfoTarget(ctx, api, li)
+		if ch == nil {
+			return nil, fmt.Errorf("cannot resolve chat '%s'", chatStr)
+		}
+		fmt.Printf("🎯 Target: channel %d\n", ch.ChannelID)
+		return &tg.InputPeerChannel{ChannelID: ch.ChannelID, AccessHash: ch.AccessHash}, nil
 	}
 
-	// ရိုးရိုး Username ဒါမှမဟုတ် Public Link ဖြစ်ရင်
 	s := strings.TrimPrefix(chatStr, "@")
-	if resolved, err := tgtg.ResolveUsername(ctx, api, s); err == nil {
-		fmt.Printf("🎯 Target: @%s\n", s)
-		return &tg.InputPeerChannel{ChannelID: resolved.ChannelID, AccessHash: resolved.AccessHash}, nil
-	}
 
-	// ဂဏန်းသက်သက် ID ဖြစ်ရင်
+	// Numeric ID: Bot-API style (-100...) or bare channel ID.
+	// (The old code added 1e12 to the ID, which produced a non-existent channel.)
 	if id, err := strconv.ParseInt(s, 10, 64); err == nil {
-		if ch, err := tgtg.FetchChannelByID(ctx, api, id); err == nil {
+		chID := tgtg.NormalizeChannelID(id)
+		if ch, err := tgtg.FetchChannelByID(ctx, api, chID); err == nil {
+			fmt.Printf("🎯 Target: channel %d\n", ch.ChannelID)
 			return &tg.InputPeerChannel{ChannelID: ch.ChannelID, AccessHash: ch.AccessHash}, nil
 		}
-		return &tg.InputPeerUser{UserID: id}, nil
+		if id > 0 {
+			return &tg.InputPeerUser{UserID: id}, nil
+		}
+		return nil, fmt.Errorf("cannot resolve chat '%s'", chatStr)
 	}
-	return nil, fmt.Errorf("cannot resolve chat '%s'", chatStr)
+
+	// Username of a channel, group, user or bot.
+	peer, err := tgtg.ResolveInputPeer(ctx, api, s)
+	if err != nil {
+		return nil, err
+	}
+	fmt.Printf("🎯 Target: @%s\n", s)
+	return peer, nil
 }

@@ -34,3 +34,5 @@ session.json
 
 # Secret API and Hash
 cmd/secret.txt
+# Real credentials stay local; secret.txt.example is the committed placeholder
+!cmd/secret.txt.example

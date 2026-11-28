@@ -43,7 +43,17 @@ func (s *EncryptedSessionStorage) StoreSession(ctx context.Context, data []byte)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.Path, encData, 0600)
+	// Write to a temp file and rename: a crash in the middle of a plain
+	// WriteFile would leave a truncated session and force a new login.
+	tmp := s.Path + ".tmp"
+	if err := os.WriteFile(tmp, encData, 0o600); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, s.Path); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
 }
 
 func deriveKey(password string, salt []byte) []byte {
@@ -181,4 +191,36 @@ func LoadPasswordFromCache(sessionPath string) (string, bool) {
 
 func ClearPasswordCache(sessionPath string) {
 	os.Remove(cacheFilePath(sessionPath))
+}
+
+// ---------- Pre-set session password ----------
+//
+// "tg-dlp config-session-password <pw>" run BEFORE the first login has no
+// session file to encrypt yet, so the password is parked here. The first login
+// picks it up (no "new password / confirm" prompts). It is removed as soon as a
+// session file exists.
+
+func pendingPasswordPath(sessionPath string) string {
+	return sessionPath + ".newpass"
+}
+
+func SavePendingPassword(sessionPath, password string) error {
+	encoded := base64.StdEncoding.EncodeToString([]byte(password))
+	return os.WriteFile(pendingPasswordPath(sessionPath), []byte(encoded), 0600)
+}
+
+func LoadPendingPassword(sessionPath string) (string, bool) {
+	raw, err := os.ReadFile(pendingPasswordPath(sessionPath))
+	if err != nil {
+		return "", false
+	}
+	pw, err := base64.StdEncoding.DecodeString(string(raw))
+	if err != nil || len(pw) == 0 {
+		return "", false
+	}
+	return string(pw), true
+}
+
+func ClearPendingPassword(sessionPath string) {
+	_ = os.Remove(pendingPasswordPath(sessionPath))
 }

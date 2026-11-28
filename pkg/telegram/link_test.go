@@ -1,6 +1,9 @@
 package telegram
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestParseLink(t *testing.T) {
 	cases := []struct {
@@ -50,5 +53,25 @@ func TestParseExtensions(t *testing.T) {
 	}
 	if len(got) != 3 {
 		t.Errorf("expected 3 entries, got %d", len(got))
+	}
+}
+func TestParseLinkTopicAndInvite(t *testing.T) {
+	info, err := ParseLink("https://t.me/c/123456789/5/99")
+	if err != nil || info.ChannelID != 123456789 || info.TopicID != 5 || info.MessageID != 99 {
+		t.Fatalf("topic link parsed wrong: %+v err=%v", info, err)
+	}
+	if _, err := ParseLink("https://t.me/+AbCdEf"); err == nil {
+		t.Error("invite link should be rejected with a clear error")
+	}
+	if got := NormalizeChannelID(-1001234567890); got != 1234567890 {
+		t.Errorf("NormalizeChannelID = %d", got)
+	}
+}
+
+func TestFloodWaitDuration(t *testing.T) {
+	for _, msg := range []string{"rpc error code 420: FLOOD_WAIT (42)", "FLOOD_WAIT_42"} {
+		if d := FloodWaitDuration(errors.New(msg)); d.Seconds() != 42 {
+			t.Errorf("%q -> %v", msg, d)
+		}
 	}
 }

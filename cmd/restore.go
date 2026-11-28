@@ -4,7 +4,11 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"os"
+	"os/signal"
+	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/gotd/td/tg"
 
@@ -48,7 +52,7 @@ Options:
 		return err
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
 	return cli.Run(ctx, func(ctx context.Context) error {
@@ -63,39 +67,34 @@ Options:
 		if *chatPtr == "" || strings.ToLower(*chatPtr) == "me" || *chatPtr == "self" {
 			fmt.Println("📤 Restoring to Saved Messages...")
 		} else {
-			chatStr := strings.TrimPrefix(*chatPtr, "@")
-			// Private link ဖြစ်ရင် channel ID ကို ဆွဲထုတ်မယ်
-			if strings.Contains(chatStr, "t.me/c/") {
-				parts := strings.Split(chatStr, "/")
-				for i, p := range parts {
-					if p == "c" && i+1 < len(parts) {
-						chatStr = parts[i+1]
-						break
-					}
+			chatStr := strings.TrimSpace(*chatPtr)
+			switch {
+			case strings.Contains(chatStr, "t.me/"):
+				li, err := tgtg.ParseLink(chatStr)
+				if err != nil {
+					return err
 				}
-			}
-
-			// ID နဲ့ ရှာမယ် (-100 ဒါမှမဟုတ် 100 နဲ့ စရင်)
-			if strings.HasPrefix(chatStr, "-100") || strings.HasPrefix(chatStr, "100") {
-				var id int64
-				if _, err := fmt.Sscanf(chatStr, "%d", &id); err == nil {
-					// ID ကို မှန်ကန်တဲ့ Format ပြောင်းမယ်
-					if id > 0 && id < 1000000000000 {
-						id = int64(1000000000000) + id
-					}
-					ch, err := tgtg.FetchChannelByID(ctx, api, id)
+				ch := linkInfoTarget(ctx, api, li)
+				if ch == nil {
+					return fmt.Errorf("cannot resolve target chat '%s'", *chatPtr)
+				}
+				targetChat = ch
+			default:
+				name := strings.TrimPrefix(chatStr, "@")
+				if id, perr := strconv.ParseInt(name, 10, 64); perr == nil {
+					// -100123... / 123... (the old code added 1e12 and queried a wrong channel)
+					ch, err := tgtg.FetchChannelByID(ctx, api, tgtg.NormalizeChannelID(id))
 					if err != nil {
 						return fmt.Errorf("cannot resolve channel ID %d: %w", id, err)
 					}
 					targetChat = ch
+				} else {
+					ch, err := tgtg.ResolveUsername(ctx, api, name)
+					if err != nil {
+						return fmt.Errorf("cannot resolve target chat '%s': %w", *chatPtr, err)
+					}
+					targetChat = ch
 				}
-			} else {
-				// Username နဲ့ ရှာမယ်
-				ch, err := tgtg.ResolveUsername(ctx, api, chatStr)
-				if err != nil {
-					return fmt.Errorf("cannot resolve target chat '%s': %w", *chatPtr, err)
-				}
-				targetChat = ch
 			}
 		}
 
