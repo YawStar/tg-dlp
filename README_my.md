@@ -30,6 +30,7 @@
 - [✨ အင်္ဂါရပ်များ](#-အင်္ဂါရပ်များ)
 - [📸 ကြိုတင်ကြည့်ရှုရန်](#-ကြိုတင်ကြည့်ရှုရန်)
 - [📦 တပ်ဆင်ခြင်း](#-တပ်ဆင်ခြင်း)
+- [🧹 ဖယ်ရှားခြင်း](#uninstallation)
 - [🚀 အမြန်စတင်ခြင်း](#-အမြန်စတင်ခြင်း)
 - [📖 Command လမ်းညွှန်](#-command-လမ်းညွှန်)
 - [⚙️ အထွေထွေ ရွေးချယ်စရာများ](#️-အထွေထွေ-ရွေးချယ်စရာများ)
@@ -71,16 +72,31 @@
 
 ### ၁။ အသင့်သုံး Binary ဖိုင်များ (အကြံပြုထားသည်)
 
-သင့်စနစ်အတွက် နောက်ဆုံးထွက် Binary ဖိုင်ကို [Releases](https://github.com/YawStar/tg-dlp/releases) စာမျက်နှာမှ ဒေါင်းလုဒ်ဆွဲနိုင်ပါသည်။
+#### Windows (PowerShell)
+
+```powershell
+irm [https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1](https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1) | iex
+
+```
+
+#### Linux / macOS / Termux
+
+```bash
+curl -fsSL [https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh](https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh) | bash
+
+```
+
+သင့်စနစ်အတွက် နောက်ဆုံးထွက် Binary ဖိုင်ကို [Releases](https://www.google.com/search?q=https://github.com/YawStar/tg-dlp/releases) စာမျက်နှာမှ ဒေါင်းလုဒ်ဆွဲနိုင်ပါသည်။
 
 ### ၂။ Source Code မှ တည်ဆောက်ခြင်း
 
 သင့်ကွန်ပျူတာတွင် **Go 1.22+** တပ်ဆင်ထားရန် လိုအပ်ပါသည်။
 
 ```bash
-git clone https://github.com/YawStar/tg-dlp.git
+git clone [https://github.com/YawStar/tg-dlp.git](https://github.com/YawStar/tg-dlp.git)
 cd tg-dlp
 go build -o tg-dlp .
+
 ```
 
 ### ၃။ Docker အသုံးပြုခြင်း
@@ -98,7 +114,26 @@ docker run --rm tg-dlp version
 docker run --rm -it \
   -v "$HOME/.tg-dlp:/home/tgdlp/.tg-dlp" \
   -v "$PWD/downloads:/home/tgdlp/downloads" \
-  tg-dlp dl -u https://t.me/channel/123 -d /home/tgdlp/downloads
+  tg-dlp dl -u [https://t.me/channel/123](https://t.me/channel/123) -d /home/tgdlp/downloads
+
+```
+
+---
+
+## Uninstallation
+
+#### Windows (PowerShell)
+
+```powershell
+irm [https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1](https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1) | iex
+
+```
+
+#### Linux / macOS / Termux
+
+```bash
+curl -fsSL [https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh](https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh) | bash
+
 ```
 
 ---
@@ -116,19 +151,19 @@ tg-dlp login
 tg-dlp config-cache
 
 # 4. Post တစ်ခုတည်းကို ဒေါင်းလုဒ်ဆွဲရန်
-tg-dlp dl -u https://t.me/channel/123
+tg-dlp dl -u [https://t.me/channel/123](https://t.me/channel/123)
 
 # 5. Channel တစ်ခုလုံးကို ဒေါင်းလုဒ်ဆွဲရန် (Filter သုံးပြီး ထပ်နေတာတွေ ကျော်ရန်)
-tg-dlp dl -u https://t.me/channel -i mp4,mkv --skip-same
+tg-dlp dl -u [https://t.me/channel](https://t.me/channel) -i mp4,mkv --skip-same
 
 # 6. ဒေါင်းလုဒ်ဆွဲရန် (Concurrency သတ်မှတ်ပြီး Download လုပ်ရန်)
-tg-dlp dl -u https://t.me/channel  -concurrency 5
+tg-dlp dl -u [https://t.me/channel](https://t.me/channel)  -concurrency 5
 
 # 7. ဒေါင်းလုဒ်ဆွဲရန် (Bandwidth ကိုအပြည့်မသုံးပဲ Speed Limit နဲ့ Download လုပ်ရန်)
-tg-dlp dl -u https://t.me/channel -r 2.5M
+tg-dlp dl -u [https://t.me/channel](https://t.me/channel) -r 2.5M
 
 # 8. Channel ရဲ့ မက်ဆေ့ချ်တွေကို JSON အဖြစ် ထုတ်ယူရန် (မက်ဆေ့ချ် ၅၀၀ အထိ)
-tg-dlp export -u https://t.me/channel/123 -l 500
+tg-dlp export -u [https://t.me/channel/123](https://t.me/channel/123) -l 500
 
 # 9. ထုတ်ယူထားတဲ့ ဖိုင်တွေကို ZIP တစ်ခုတည်းအဖြစ် ချုံ့ရန်
 tg-dlp backup -d exports -o my_backup.zip
@@ -143,29 +178,30 @@ tg-dlp up -p ./videos -c @mychannel --rm
 tg-dlp purge -c @mychannel --text -y
 
 # 13. ပြဿနာတစ်ခုခုအတွက် Debug လုပ်ရန်
-tg-dlp dl -u https://t.me/channel/123 --debug
+tg-dlp dl -u [https://t.me/channel/123](https://t.me/channel/123) --debug
+
 ```
 
 ---
 
 ## 📖 Command လမ်းညွှန် (Command Reference)
 
-| Command       | Aliases (အတိုကောက်) | ရှင်းလင်းချက်                                                           |
-| :------------ | :------------------ | :---------------------------------------------------------------------- |
-| `download`    | `dl`                | Telegram Link များမှ မီဒီယာများ ဒေါင်းလုဒ်ဆွဲခြင်း။                     |
-| `upload`      | `up`                | ဒေသတွင်းဖိုင်များကို Telegram သို့ တင်ခြင်း။                            |
-| `export`      | —                   | Channel မက်ဆေ့ချ်များကို JSON ဖိုင်အဖြစ် ထုတ်ယူခြင်း။                   |
-| `backup`      | —                   | Folder တစ်ခု (ဥပမာ - exports) ကို ZIP ဖိုင်အဖြစ် ချုံ့ခြင်း။            |
-| `restore`     | —                   | JSON ဖိုင်မှ မက်ဆေ့ချ်များကို Chat တစ်ခုသို့ ပြန်လည်ပို့ဆောင်ခြင်း။     |
-| `info`        | —                   | Channel၊ Post သို့မဟုတ် Thread အချက်အလက်များ ကြည့်ရှုခြင်း။             |
-| `whoami`      | —                   | သင့်အကောင့်အချက်အလက်များ ကြည့်ရှုခြင်း။                                 |
-| `login`       | —                   | Telegram သို့ Login ဝင်ခြင်း သို့မဟုတ် အတင်းပြန် Login ဝင်ခြင်း။        |
-| `logout`      | —                   | သိမ်းဆည်းထားသော Session Password ကို ရှင်းလင်းခြင်း။                    |
-| `clear-cache` | `clearcache`        | သိမ်းဆည်းထားသော Password ကိုသာ ရှင်းလင်းခြင်း (Session ကို မထိခိုက်ပါ)။ |
-| `delete`      | `del`, `rm`         | URL အသုံးပြု၍ မက်ဆေ့ချ်တစ်ခုတည်းကို ဖျက်ခြင်း။                          |
-| `purge`       | `clear`             | Channel တစ်ခုရှိ မက်ဆေ့ချ်များစွာကို ဖျက်ခြင်း။                         |
-| `version`     | `-v`                | Version အချက်အလက် ကြည့်ရှုခြင်း။                                        |
-| `help`        | `-h`                | Help menu ကို ကြည့်ရှုခြင်း။                                            |
+| Command | Aliases (အတိုကောက်) | ရှင်းလင်းချက် |
+| --- | --- | --- |
+| `download` | `dl` | Telegram Link များမှ မီဒီယာများ ဒေါင်းလုဒ်ဆွဲခြင်း။ |
+| `upload` | `up` | ဒေသတွင်းဖိုင်များကို Telegram သို့ တင်ခြင်း။ |
+| `export` | — | Channel မက်ဆေ့ချ်များကို JSON ဖိုင်အဖြစ် ထုတ်ယူခြင်း။ |
+| `backup` | — | Folder တစ်ခု (ဥပမာ - exports) ကို ZIP ဖိုင်အဖြစ် ချုံ့ခြင်း။ |
+| `restore` | — | JSON ဖိုင်မှ မက်ဆေ့ချ်များကို Chat တစ်ခုသို့ ပြန်လည်ပို့ဆောင်ခြင်း။ |
+| `info` | — | Channel၊ Post သို့မဟုတ် Thread အချက်အလက်များ ကြည့်ရှုခြင်း။ |
+| `whoami` | — | သင့်အကောင့်အချက်အလက်များ ကြည့်ရှုခြင်း။ |
+| `login` | — | Telegram သို့ Login ဝင်ခြင်း သို့မဟုတ် အတင်းပြန် Login ဝင်ခြင်း။ |
+| `logout` | — | သိမ်းဆည်းထားသော Session Password ကို ရှင်းလင်းခြင်း။ |
+| `clear-cache` | `clearcache` | သိမ်းဆည်းထားသော Password ကိုသာ ရှင်းလင်းခြင်း (Session ကို မထိခိုက်ပါ)။ |
+| `delete` | `del`, `rm` | URL အသုံးပြု၍ မက်ဆေ့ချ်တစ်ခုတည်းကို ဖျက်ခြင်း။ |
+| `purge` | `clear` | Channel တစ်ခုရှိ မက်ဆေ့ချ်များစွာကို ဖျက်ခြင်း။ |
+| `version` | `-v` | Version အချက်အလက် ကြည့်ရှုခြင်း။ |
+| `help` | `-h` | Help menu ကို ကြည့်ရှုခြင်း။ |
 
 ---
 
@@ -173,66 +209,72 @@ tg-dlp dl -u https://t.me/channel/123 --debug
 
 ဤ Flag များကို Command **အားလုံး**တွင် အသုံးပြုနိုင်ပါသည်။
 
-- `--proxy <url>`: Manual Proxy URL (ဥပမာ - `socks5://127.0.0.1:1080` သို့မဟုတ် `http://...`)။
-- `--no-proxy`: စနစ်၏ Proxy ဆက်တင်များကို လျစ်လျူရှုရန်။
-- `--skip-flood`: Telegram ၏ `FLOOD_WAIT` ကို စောင့်ဆိုင်းခြင်းမှ ကျော်လွှားရန် (သတိပြုသုံးပါ)။
-- `--debug`, `--verbose`: အသေးစိတ် Debug Log များကို ပြသရန် (ပြဿနာရှာဖွေရာတွင် အသုံးဝင်သည်)။
+* `--proxy <url>`: Manual Proxy URL (ဥပမာ - `socks5://127.0.0.1:1080` သို့မဟုတ် `http://...`)။
+* `--no-proxy`: စနစ်၏ Proxy ဆက်တင်များကို လျစ်လျူရှုရန်။
+* `--skip-flood`: Telegram ၏ `FLOOD_WAIT` ကို စောင့်ဆိုင်းခြင်းမှ ကျော်လွှားရန် (သတိပြုသုံးပါ)။
+* `--debug`, `--verbose`: အသေးစိတ် Debug Log များကို ပြသရန် (ပြဿနာရှာဖွေရာတွင် အသုံးဝင်သည်)။
 
 ---
 
 ## 🔍 Command အလိုက် ရွေးချယ်စရာများ (Command-Specific Options)
 
+### `login` (`login`)
+
+* `login`: ဖုန်းနံပါတ်ဖြင့် Telegram အကောင့်သို့ Login ဝင်ခြင်း။
+* `login --qr`: QR Scan ဖြင့် Telegram အကောင့်သို့ Login ဝင်ခြင်း။
+* `login --qr-url-line`: URL Token ဖြင့် Telegram အကောင့်သို့ Login ဝင်ခြင်း။
+
 ### `download` (`dl`)
 
-- `-u, --url <link>`: Telegram Link (အကြိမ်ကြိမ် ထည့်နိုင်သည်)။
-- `-d, --dir <path>`: Output Folder (မူလ - `downloads`)။
-- `-i, --filter <exts>`: ဒေါင်းလုဒ်ဆွဲမည့် ဖိုင်အမျိုးအစားများ (ဥပမာ - `mp4,mkv,mp3`)။
-- `-t, --template <str>`: ဖိုင်နာမည် သတ်မှတ်ပုံစံ (ဥပမာ - `{id}_{ext}` သို့မဟုတ် `Video_{id}`)။
-- `--takeout`: Rate Limit လျှော့ချရန် Takeout Session ကို အသုံးပြုခြင်း။
-- `--auto-join`: Private Channel များသို့ အလိုအလျောက် ဝင်ရောက်ခြင်း။
-- `--skip-same`: ဖိုင်ရှိပြီးသားဖြစ်ပြီး Size တူညီပါက ကျော်လွှားခြင်း။
-- `--overwrite`: ရှိပြီးသားဖိုင်များကို အစားထိုးခြင်း။
-- `--dry-run`: ဒေါင်းလုဒ်မဆွဲဘဲ ဘာတွေဆွဲမည်ကို စာရင်းပြရန်။
-- `--concurrency`: ဒေါင်းလုဒ်ဆွဲရာတွင် Concurrency ကိုစိတ်ကြိုက်သတ်မှတ်ရန်။
-- `-r, --limit-rate`: ဒေါင်းလုဒ်ဆွဲရာတွင် Network bandwidth ကို ကန့်သန့်ပြီး Speed limit ထားရန်။
+* `-u, --url <link>`: Telegram Link (အကြိမ်ကြိမ် ထည့်နိုင်သည်)။
+* `-d, --dir <path>`: Output Folder (မူလ - `downloads`)။
+* `-i, --filter <exts>`: ဒေါင်းလုဒ်ဆွဲမည့် ဖိုင်အမျိုးအစားများ (ဥပမာ - `mp4,mkv,mp3`)။
+* `-t, --template <str>`: ဖိုင်နာမည် သတ်မှတ်ပုံစံ (ဥပမာ - `{id}_{ext}` သို့မဟုတ် `Video_{id}`)။
+* `--takeout`: Rate Limit လျှော့ချရန် Takeout Session ကို အသုံးပြုခြင်း။
+* `--auto-join`: Private Channel များသို့ အလိုအလျောက် ဝင်ရောက်ခြင်း။
+* `--skip-same`: ဖိုင်ရှိပြီးသားဖြစ်ပြီး Size တူညီပါက ကျော်လွှားခြင်း။
+* `--overwrite`: ရှိပြီးသားဖိုင်များကို အစားထိုးခြင်း။
+* `--dry-run`: ဒေါင်းလုဒ်မဆွဲဘဲ ဘာတွေဆွဲမည်ကို စာရင်းပြရန်။
+* `--concurrency`: ဒေါင်းလုဒ်ဆွဲရာတွင် Concurrency ကိုစိတ်ကြိုက်သတ်မှတ်ရန်။
+* `-r, --limit-rate`: ဒေါင်းလုဒ်ဆွဲရာတွင် Network bandwidth ကို ကန့်သန့်ပြီး Speed limit ထားရန်။
 
 ### `upload` (`up`)
 
-- `-p, --path <path>`: တင်မည့် ဖိုင် သို့မဟုတ် Folder (အကြိမ်ကြိမ် ထည့်နိုင်သည်)။
-- `-c, --chat <id/link>`: ပို့မည့် Chat (မူလ - Saved Messages)။
-- `-i, --include <exts>`: သတ်မှတ်ထားသော Extension များကိုသာ တင်ရန် (ဥပမာ - `jpg,png`)။
-- `-e, --exclude <exts>`: သတ်မှတ်ထားသော Extension များကို ချန်လှပ်ရန် (ဥပမာ - `mp4,flv`)။
-- `--photo`: ပုံများကို Document အဖြစ်မဟုတ်ဘဲ Photo အဖြစ် အတင်းတင်ရန်။
-- `--rm`: တင်ပြီးပါက local ဖိုင်များကို ဖျက်ရန်။
+* `-p, --path <path>`: တင်မည့် ဖိုင် သို့မဟုတ် Folder (အကြိမ်ကြိမ် ထည့်နိုင်သည်)။
+* `-c, --chat <id/link>`: ပို့မည့် Chat (မူလ - Saved Messages)။
+* `-i, --include <exts>`: သတ်မှတ်ထားသော Extension များကိုသာ တင်ရန် (ဥပမာ - `jpg,png`)။
+* `-e, --exclude <exts>`: သတ်မှတ်ထားသော Extension များကို ချန်လှပ်ရန် (ဥပမာ - `mp4,flv`)။
+* `--photo`: ပုံများကို Document အဖြစ်မဟုတ်ဘဲ Photo အဖြစ် အတင်းတင်ရန်။
+* `--rm`: တင်ပြီးပါက local ဖိုင်များကို ဖျက်ရန်။
 
 ### `export`
 
-- `-u, --url <link>`: Telegram Channel Link (မဖြစ်မနေ လိုအပ်သည်)။
-- `-d, --dir <path>`: Output Folder (မူလ - `exports`)။
-- `-l, --limit <num>`: ထုတ်ယူမည့် မက်ဆေ့ချ် အများဆုံးအရေအတွက် (မူလ - `0` ဆိုပါက အားလုံး)။
+* `-u, --url <link>`: Telegram Channel Link (မဖြစ်မနေ လိုအပ်သည်)။
+* `-d, --dir <path>`: Output Folder (မူလ - `exports`)။
+* `-l, --limit <num>`: ထုတ်ယူမည့် မက်ဆေ့ချ် အများဆုံးအရေအတွက် (မူလ - `0` ဆိုပါက အားလုံး)။
 
 ### `backup`
 
-- `-d, --dir <path>`: အရန်သိမ်းဆည်းမည့် Folder (မူလ - `exports`)။
-- `-o, --out <name>`: ထွက်လာမည့် ZIP ဖိုင်အမည် (မူလ - `backup_YYYYMMDD.zip`)။
+* `-d, --dir <path>`: အရန်သိမ်းဆည်းမည့် Folder (မူလ - `exports`)။
+* `-o, --out <name>`: ထွက်လာမည့် ZIP ဖိုင်အမည် (မူလ - `backup_YYYYMMDD.zip`)။
 
 ### `restore`
 
-- `-f, --file <path>`: ပြန်လည်ပို့ဆောင်မည့် JSON ဖိုင် (မဖြစ်မနေ လိုအပ်သည်)။
-- `-c, --chat <id/link/me>`: ပို့မည့် Chat သို့မဟုတ် Saved Messages အတွက် `me` ဟု ရိုက်ထည့်ပါ။
+* `-f, --file <path>`: ပြန်လည်ပို့ဆောင်မည့် JSON ဖိုင် (မဖြစ်မနေ လိုအပ်သည်)။
+* `-c, --chat <id/link/me>`: ပို့မည့် Chat သို့မဟုတ် Saved Messages အတွက် `me` ဟု ရိုက်ထည့်ပါ။
 
 ### `delete` (`del`, `rm`)
 
-- `-u, --url <link>`: Telegram မက်ဆေ့ချ် Link။
+* `-u, --url <link>`: Telegram မက်ဆေ့ချ် Link။
 
 ### `purge` (`clear`)
 
-- `-c, --chat <id/link>`: ရှင်းလင်းမည့် Channel (မဖြစ်မနေ လိုအပ်သည်)။
-- `-i, --include <exts>`: သတ်မှတ်ထားသော Extension များကိုသာ ဖျက်ရန်။
-- `-e, --exclude <exts>`: သတ်မှတ်ထားသော Extension များကို ချန်လှပ်ရန်။
-- `--text`: စာသားမက်ဆေ့ချ်များကိုသာ ဖျက်ရန်။
-- `--media`: မီဒီယာမက်ဆေ့ချ်များကိုသာ ဖျက်ရန်။
-- `-y, --yes`: အတည်ပြုမေးခွန်း ကျော်လွှားရန်။
+* `-c, --chat <id/link>`: ရှင်းလင်းမည့် Channel (မဖြစ်မနေ လိုအပ်သည်)။
+* `-i, --include <exts>`: သတ်မှတ်ထားသော Extension များကိုသာ ဖျက်ရန်။
+* `-e, --exclude <exts>`: သတ်မှတ်ထားသော Extension များကို ချန်လှပ်ရန်။
+* `--text`: စာသားမက်ဆေ့ချ်များကိုသာ ဖျက်ရန်။
+* `--media`: မီဒီယာမက်ဆေ့ချ်များကိုသာ ဖျက်ရန်။
+* `-y, --yes`: အတည်ပြုမေးခွန်း ကျော်လွှားရန်။
 
 ---
 
@@ -246,9 +288,10 @@ tg-dlp dl -u https://t.me/channel/123 --debug
 
 > ⚠️ **သတိပေးချက်:** သင့်၏ `~/.tg-dlp/` Folder ကို မည်သူ့ကိုမျှ မမျှဝေပါနှင့်။ ၎င်းတွင် သင့်၏ `session.enc` နှင့် `config.enc` ဖိုင်များ ပါဝင်ပါသည်။
 > မူလ Folder တည်နေရာများမှာ -
->
-> - **Windows**: `C:\Users\<သင့်အမည်>\.tg-dlp\`
-> - **Linux/macOS**: `~/.tg-dlp/`
+> * **Windows**: `C:\Users\<သင့်အမည်>\.tg-dlp\`
+> * **Linux/macOS**: `~/.tg-dlp/`
+> 
+> 
 
 ---
 
@@ -263,6 +306,7 @@ make test-race   # Race Detector ဖြင့် Test များ Run ရန်
 make lint        # golangci-lint ကို Run ရန်
 make fmt         # gofmt ကို Run ရန်
 make help        # ရရှိနိုင်သော Make Target များကို ကြည့်ရန်
+
 ```
 
 ### ပရောဂျက် ဖွဲ့စည်းပုံ (Project Architecture)
@@ -284,6 +328,7 @@ tg-dlp/
     ├── progress/         # စိတ်ကြိုက် Terminal Progress Bar
     ├── runtime/          # Global Version၊ Flags၊ Debug အခြေအနေ
     └── telegram/         # Link ခွဲခြမ်းစိတ်ဖြာခြင်း၊ ဖိုင် Extension များ၊ API အထောက်အကူများ
+
 ```
 
 ---
@@ -292,11 +337,9 @@ tg-dlp/
 
 ဤအက်ပ်သည် အသုံးဝင်သည်ဟု ယူဆပါက ဖွံ့ဖြိုးတိုးတက်မှုကို အောက်ပါအတိုင်း ပံ့ပိုးနိုင်ပါသည်-
 
-- ⭐ ဤ repository ကို Star ပေးပါ
-
-- 🐛 အမှားများကို သတင်းပို့ရန် သို့မဟုတ် [Issues](../../issues) မှတဆင့် အကြံပြုပါ
-
-- ❤️ [Donate](https://yawstardancebox.github.io/donate/) ပြုလုပ်ပါ
+* ⭐ ဤ repository ကို Star ပေးပါ
+* 🐛 အမှားများကို သတင်းပို့ရန် သို့မဟုတ် [suspicious link removed] မှတဆင့် အကြံပြုပါ
+* ❤️ [Donate](https://yawstardancebox.github.io/donate/) ပြုလုပ်ပါ
 
 ---
 
@@ -306,15 +349,14 @@ tg-dlp/
 
 ## 🙏 ကျေးဇူးတင်လွှာ (Acknowledgements)
 
-- [gotd/td](https://github.com/gotd/td) - Telegram MTProto ၏ အဓိက ကျောရိုးစနစ်။
-- [iyear/tdl](https://github.com/iyear/tdl) - ဗိသုကာပုံစံအတွက် စိတ်ကူးဉာဏ်ပေးသူ။
+* [gotd/td](https://github.com/gotd/td) - Telegram MTProto ၏ အဓိက ကျောရိုးစနစ်။
+* [iyear/tdl](https://github.com/iyear/tdl) - ဗိသုကာပုံစံအတွက် စိတ်ကူးဉာဏ်ပေးသူ။
 
 ---
 
 <div align="center">
 
-**[⬆ အပေါ်သို့ ပြန်သွားရန်](#top)**
+**[⬆ အပေါ်သို့](#top)**
 
 Made with 💚 by YawHackka
-
-</div>
+</dev>

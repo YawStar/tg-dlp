@@ -30,6 +30,7 @@ English | <a href="README_my.md">မြန်မာ</a>
 - [✨ Features](#-features)
 - [📸 Preview](#-preview)
 - [📦 Installation](#-installation)
+- [🧹 Uninstallation](#uninstallation)
 - [🚀 Quick Start](#-quick-start)
 - [📖 Command Reference](#-command-reference)
 - [⚙️ Global Options](#️-global-options)
@@ -71,16 +72,31 @@ Here is how `tg-dlp` looks in action:
 
 ### 1. Prebuilt Binaries (Recommended)
 
-Download the latest compiled binary for your OS from the [Releases](https://github.com/YawStar/tg-dlp/releases) page.
+#### Windows (PowerShell)
+
+```powershell
+irm [https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1](https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1) | iex
+
+```
+
+#### Linux / macOS / Termux
+
+```bash
+curl -fsSL [https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh](https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.sh) | bash
+
+```
+
+Download the latest compiled binary for your OS from the [Releases](https://www.google.com/search?q=https://github.com/YawStar/tg-dlp/releases) page.
 
 ### 2. Build from Source
 
 Ensure you have **Go 1.22+** installed.
 
 ```bash
-git clone https://github.com/YawStar/tg-dlp.git
+git clone [https://github.com/YawStar/tg-dlp.git](https://github.com/YawStar/tg-dlp.git)
 cd tg-dlp
 go build -o tg-dlp .
+
 ```
 
 ### 3. Docker
@@ -98,7 +114,26 @@ docker run --rm tg-dlp version
 docker run --rm -it \
   -v "$HOME/.tg-dlp:/home/tgdlp/.tg-dlp" \
   -v "$PWD/downloads:/home/tgdlp/downloads" \
-  tg-dlp dl -u https://t.me/channel/123 -d /home/tgdlp/downloads
+  tg-dlp dl -u [https://t.me/channel/123](https://t.me/channel/123) -d /home/tgdlp/downloads
+
+```
+
+---
+
+## Uninstallation
+
+#### Windows (PowerShell)
+
+```powershell
+irm [https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1](https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.ps1) | iex
+
+```
+
+#### Linux / macOS / Termux
+
+```bash
+curl -fsSL [https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh](https://raw.githubusercontent.com/YawStar/tg-dlp/main/uninstall.sh) | bash
+
 ```
 
 ---
@@ -116,19 +151,19 @@ tg-dlp login
 tg-dlp config-cache
 
 # 4. Download a single post
-tg-dlp dl -u https://t.me/channel/123
+tg-dlp dl -u [https://t.me/channel/123](https://t.me/channel/123)
 
 # 5. Download an entire channel (filtered and skip duplicates)
-tg-dlp dl -u https://t.me/channel -i mp4,mkv --skip-same
+tg-dlp dl -u [https://t.me/channel](https://t.me/channel) -i mp4,mkv --skip-same
 
 # 6. Number of concurrent workers for downloading (Default: 3)
-tg-dlp dl -u https://t.me/channel -concurrency 5
+tg-dlp dl -u [https://t.me/channel](https://t.me/channel) -concurrency 5
 
 # 7. Download speed limit (e.g., 500K, 1M)
-tg-dlp dl -u https://t.me/channel -r 2.5M
+tg-dlp dl -u [https://t.me/channel](https://t.me/channel) -r 2.5M
 
 # 8. Export a channel's messages to JSON (Limit 500 messages)
-tg-dlp export -u https://t.me/channel/123 -l 500
+tg-dlp export -u [https://t.me/channel/123](https://t.me/channel/123) -l 500
 
 # 9. Backup the exported files into a single ZIP
 tg-dlp backup -d exports -o my_backup.zip
@@ -143,29 +178,30 @@ tg-dlp up -p ./videos -c @mychannel --rm
 tg-dlp purge -c @mychannel --text -y
 
 # 13. Debugging an issue
-tg-dlp dl -u https://t.me/channel/123 --debug
+tg-dlp dl -u [https://t.me/channel/123](https://t.me/channel/123) --debug
+
 ```
 
 ---
 
 ## 📖 Command Reference
 
-| Command       | Aliases      | Description                                       |
-| :------------ | :----------- | :------------------------------------------------ |
-| `download`    | `dl`         | Download media from Telegram links.               |
-| `upload`      | `up`         | Upload local files to Telegram.                   |
-| `export`      | —            | Export channel messages to a JSON file.           |
-| `backup`      | —            | Compress a folder (like exports) into a ZIP file. |
-| `restore`     | —            | Restore messages from a JSON file to a chat.      |
-| `info`        | —            | Show channel, post, or thread information.        |
-| `whoami`      | —            | Show your account information.                    |
-| `login`       | —            | Login or force re-login to Telegram.              |
-| `logout`      | —            | Clear the cached session password.                |
-| `clear-cache` | `clearcache` | Clear ONLY the cached password (keeps session).   |
-| `delete`      | `del`, `rm`  | Delete a specific message using its URL.          |
-| `purge`       | `clear`      | Delete multiple messages in a channel.            |
-| `version`     | `-v`         | Show version information.                         |
-| `help`        | `-h`         | Show the help menu.                               |
+| Command | Aliases | Description |
+| --- | --- | --- |
+| `download` | `dl` | Download media from Telegram links. |
+| `upload` | `up` | Upload local files to Telegram. |
+| `export` | — | Export channel messages to a JSON file. |
+| `backup` | — | Compress a folder (like exports) into a ZIP file. |
+| `restore` | — | Restore messages from a JSON file to a chat. |
+| `info` | — | Show channel, post, or thread information. |
+| `whoami` | — | Show your account information. |
+| `login` | — | Login or force re-login to Telegram. |
+| `logout` | — | Clear the cached session password. |
+| `clear-cache` | `clearcache` | Clear ONLY the cached password (keeps session). |
+| `delete` | `del`, `rm` | Delete a specific message using its URL. |
+| `purge` | `clear` | Delete multiple messages in a channel. |
+| `version` | `-v` | Show version information. |
+| `help` | `-h` | Show the help menu. |
 
 ---
 
@@ -173,66 +209,71 @@ tg-dlp dl -u https://t.me/channel/123 --debug
 
 These flags work with **all** commands.
 
-- `--proxy <url>`: Manual proxy URL (e.g., `socks5://127.0.0.1:1080` or `http://...`).
-- `--no-proxy`: Ignore system proxy settings.
-- `--skip-flood`: Skip waiting on Telegram's `FLOOD_WAIT` (Use with caution).
-- `--debug`, `--verbose`: Show detailed debug logs (useful for troubleshooting).
+* `--proxy <url>`: Manual proxy URL (e.g., `socks5://127.0.0.1:1080` or `http://...`).
+* `--no-proxy`: Ignore system proxy settings.
+* `--skip-flood`: Skip waiting on Telegram's `FLOOD_WAIT` (Use with caution).
+* `--debug`, `--verbose`: Show detailed debug logs (useful for troubleshooting).
 
 ---
 
 ## 🔍 Command-Specific Options
 
+### `login` (`login`)
+* `login`: Login Telegram Account using Phone Number
+* `login --qr`: Login Telegram Account using QR Scan
+* `login --qr-url-line`: Login Telegram Account using URL Token
+
 ### `download` (`dl`)
 
-- `-u, --url <link>`: Telegram link (repeatable).
-- `-d, --dir <path>`: Output directory (Default: `downloads`).
-- `-i, --filter <exts>`: File types to download (e.g., `mp4,mkv,mp3`).
-- `-t, --template <str>`: Filename template (e.g., `{id}_{ext}` or `Video_{id}`).
-- `--takeout`: Use Takeout Session to reduce rate limits.
-- `--auto-join`: Automatically join private channels.
-- `--skip-same`: Skip downloading if the file exists and matches size.
-- `--overwrite`: Overwrite existing files.
-- `--dry-run`: List what would be downloaded without downloading.
-- `--concurrency`: Number of concurrent workers for downloading (Default: 3).
-- `-r, --limit-rate`: Download speed limit (e.g., 500K, 1M).
+* `-u, --url <link>`: Telegram link (repeatable).
+* `-d, --dir <path>`: Output directory (Default: `downloads`).
+* `-i, --filter <exts>`: File types to download (e.g., `mp4,mkv,mp3`).
+* `-t, --template <str>`: Filename template (e.g., `{id}_{ext}` or `Video_{id}`).
+* `--takeout`: Use Takeout Session to reduce rate limits.
+* `--auto-join`: Automatically join private channels.
+* `--skip-same`: Skip downloading if the file exists and matches size.
+* `--overwrite`: Overwrite existing files.
+* `--dry-run`: List what would be downloaded without downloading.
+* `--concurrency`: Number of concurrent workers for downloading (Default: 3).
+* `-r, --limit-rate`: Download speed limit (e.g., 500K, 1M).
 
 ### `upload` (`up`)
 
-- `-p, --path <path>`: File or directory to upload (repeatable).
-- `-c, --chat <id/link>`: Target chat (Default: Saved Messages).
-- `-i, --include <exts>`: Only upload specific extensions (e.g., `jpg,png`).
-- `-e, --exclude <exts>`: Exclude specific extensions (e.g., `mp4,flv`).
-- `--photo`: Force upload images as photos instead of documents.
-- `--rm`: Delete local files after successful upload.
+* `-p, --path <path>`: File or directory to upload (repeatable).
+* `-c, --chat <id/link>`: Target chat (Default: Saved Messages).
+* `-i, --include <exts>`: Only upload specific extensions (e.g., `jpg,png`).
+* `-e, --exclude <exts>`: Exclude specific extensions (e.g., `mp4,flv`).
+* `--photo`: Force upload images as photos instead of documents.
+* `--rm`: Delete local files after successful upload.
 
 ### `export`
 
-- `-u, --url <link>`: Telegram channel link (Required).
-- `-d, --dir <path>`: Output directory (Default: `exports`).
-- `-l, --limit <num>`: Maximum messages to export (Default: `0` = all).
+* `-u, --url <link>`: Telegram channel link (Required).
+* `-d, --dir <path>`: Output directory (Default: `exports`).
+* `-l, --limit <num>`: Maximum messages to export (Default: `0` = all).
 
 ### `backup`
 
-- `-d, --dir <path>`: Directory to backup (Default: `exports`).
-- `-o, --out <name>`: Output ZIP file name (Default: `backup_YYYYMMDD.zip`).
+* `-d, --dir <path>`: Directory to backup (Default: `exports`).
+* `-o, --out <name>`: Output ZIP file name (Default: `backup_YYYYMMDD.zip`).
 
 ### `restore`
 
-- `-f, --file <path>`: JSON file to restore (Required).
-- `-c, --chat <id/link/me>`: Target chat or `me` for Saved Messages.
+* `-f, --file <path>`: JSON file to restore (Required).
+* `-c, --chat <id/link/me>`: Target chat or `me` for Saved Messages.
 
 ### `delete` (`del`, `rm`)
 
-- `-u, --url <link>`: Telegram message link.
+* `-u, --url <link>`: Telegram message link.
 
 ### `purge` (`clear`)
 
-- `-c, --chat <id/link>`: Target channel (Required).
-- `-i, --include <exts>`: Only delete specific extensions.
-- `-e, --exclude <exts>`: Exclude specific extensions.
-- `--text`: Delete text messages only.
-- `--media`: Delete media messages only.
-- `-y, --yes`: Skip confirmation prompt.
+* `-c, --chat <id/link>`: Target channel (Required).
+* `-i, --include <exts>`: Only delete specific extensions.
+* `-e, --exclude <exts>`: Exclude specific extensions.
+* `--text`: Delete text messages only.
+* `--media`: Delete media messages only.
+* `-y, --yes`: Skip confirmation prompt.
 
 ---
 
@@ -246,9 +287,10 @@ Your Telegram session is highly sensitive. `tg-dlp` protects it using:
 
 > ⚠️ **WARNING:** Never share your `~/.tg-dlp/` directory. It contains your `session.enc` and `config.enc` files.
 > The default directory is located at:
->
-> - **Windows**: `C:\Users\<YourName>\.tg-dlp\`
-> - **Linux/macOS**: `~/.tg-dlp/`
+> * **Windows**: `C:\Users\<YourName>\.tg-dlp\`
+> * **Linux/macOS**: `~/.tg-dlp/`
+> 
+> 
 
 ---
 
@@ -263,6 +305,7 @@ make test-race   # Run tests with the race detector
 make lint        # Run golangci-lint
 make fmt         # Run gofmt
 make help        # Show all available Make targets
+
 ```
 
 ### Project Architecture
@@ -284,17 +327,19 @@ tg-dlp/
     ├── progress/         # Custom terminal progress bar
     ├── runtime/          # Global version, flags, debug state
     └── telegram/         # Link parsing, file extension mapping, API helpers
+
 ```
+
 ---
 
 ## 💖 Support the Developer
 
 If you find this app useful, consider supporting its development:
 
-- ⭐ Star this repository
-- 🐛 Report bugs or suggest features via [Issues](../../issues)
-- ❤️ [Donate](https://yawstardancebox.github.io/donate/)
-- 🌍 Help with translations
+* ⭐ Star this repository
+* 🐛 Report bugs or suggest features via [suspicious link removed]
+* ❤️ [Donate](https://yawstardancebox.github.io/donate/)
+* 🌍 Help with translations
 
 ---
 
@@ -304,8 +349,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgements
 
-- [gotd/td](https://github.com/gotd/td) - The backbone Telegram MTProto library.
-- [iyear/tdl](https://github.com/iyear/tdl) - For architectural inspiration.
+* [gotd/td](https://github.com/gotd/td) - The backbone Telegram MTProto library.
+* [iyear/tdl](https://github.com/iyear/tdl) - For architectural inspiration.
 
 ---
 
