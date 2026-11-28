@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Install tg-dlp on Windows.
 .DESCRIPTION
