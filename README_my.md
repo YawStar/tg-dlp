@@ -120,7 +120,7 @@ docker run --rm -it \
 
 ---
 
-## Uninstallation
+## 🧹 ဖယ်ရှားခြင်း (Uninstallation)
 
 #### Windows (PowerShell)
 

@@ -120,7 +120,7 @@ docker run --rm -it \
 
 ---
 
-## Uninstallation
+## 🧹 Uninstallation
 
 #### Windows (PowerShell)
 
