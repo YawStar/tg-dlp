@@ -2,92 +2,152 @@
 .SYNOPSIS
     Install tg-dlp on Windows.
 .DESCRIPTION
-    Downloads the latest release binary from GitHub and installs to
-    $env:LOCALAPPDATA\tg-dlp, then adds it to the user PATH.
+    Downloads a GitHub release archive for the detected Windows architecture,
+    installs tg-dlp.exe into LocalAppData\tg-dlp, and updates the user PATH safely.
 .EXAMPLE
-    iwr -useb https://raw.githubusercontent.com/YawStar/tg-dlp/main/install.ps1 | iex
+    & .\install.ps1 -Version latest -InstallDir "$env:LOCALAPPDATA\tg-dlp"
 #>
 
-# --- Parse Arguments for iwr | iex ---
-$Version = "latest"
-$InstallDir = "$env:LOCALAPPDATA\tg-dlp"
+[CmdletBinding()]
+param (
+    [string]$Version = "latest",
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "tg-dlp"),
+    [string]$AssetName = ""
+)
 
-if ($args.Count -gt 0) {
-    if ($args[0] -eq "-Version" -and $args.Count -gt 1) { $Version = $args[1] }
-    if ($args[0] -eq "-InstallDir" -and $args.Count -gt 1) { $InstallDir = $args[1] }
-    if ($args.Count -gt 2) {
-        if ($args[2] -eq "-InstallDir" -and $args.Count -gt 3) { $InstallDir = $args[3] }
-    }
-}
-
+Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# --- Config ---
 $Repo = "YawStar/tg-dlp"
 $Binary = "tg-dlp"
 
-# --- Detect arch ---
-$arch = switch ($env:PROCESSOR_ARCHITECTURE) {
+# --- 1. Detect Architecture (handle 32-bit host process on 64-bit OS) ---
+$rawArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+$arch = switch ($rawArch.ToUpperInvariant()) {
     "AMD64" { "amd64" }
     "ARM64" { "arm64" }
     default {
-        Write-Error "Unsupported architecture: $env:PROCESSOR_ARCHITECTURE"
-        exit 1
+        throw "Unsupported Windows architecture: $rawArch"
     }
 }
 
-# --- Resolve version ---
-if ($Version -eq "latest") {
-    Write-Host "- Fetching latest release..." -ForegroundColor Cyan
-    $release = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest"
-    $Version = $release.tag_name
+# --- 2. Resolve Release Version & Download URL ---
+try {
+    if ($Version -eq "latest") {
+        Write-Host "- Fetching latest release metadata from GitHub..." -ForegroundColor Cyan
+        $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ "User-Agent" = "$Binary-installer" }
+        if (-not $release -or -not $release.tag_name) {
+            throw "GitHub API did not return a valid release tag."
+        }
+        $Version = [string]$release.tag_name
+    }
+} catch {
+    throw "Failed to resolve release version '$Version' for $Repo : $($_.Exception.Message)"
 }
 
-# $VersionClean = $Version.TrimStart("v")
-$Archive = "${Binary}_windows_x64.zip"  # ဒါမှမဟုတ် အမှန်တကယ် ဖိုင်နာမည်အတိုင်း
+# Release asset name format: adjust if your GitHub release zip uses a different naming convention
+$Archive = if ([string]::IsNullOrWhiteSpace($AssetName)) {
+    "${Binary}_windows_${arch}.zip"
+} else {
+    $AssetName
+}
 $DownloadUrl = "https://github.com/$Repo/releases/download/$Version/$Archive"
 
-Write-Host "- Downloading $Archive..." -ForegroundColor Cyan
-
-# --- Create temp dir ---
-$tmpDir = Join-Path $env:TEMP "tg-dlp-install-$(Get-Random)"
+# --- 3. Download, Extract, and Install ---
+$tmpDir = Join-Path $env:TEMP "$Binary-install-$([Guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 
 try {
     $tmpZip = Join-Path $tmpDir $Archive
-    Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
+    Write-Host "- Downloading $Archive ($Version)..." -ForegroundColor Cyan
 
-    Write-Host "- Extracting..." -ForegroundColor Cyan
-    Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
-
-    # Find binary
-    $exe = Get-ChildItem -Path $tmpDir -Filter "$Binary.exe" -Recurse | Select-Object -First 1
-    if (-not $exe) {
-        Write-Error "Could not find $Binary.exe in the archive."
-        exit 1
+    try {
+        Invoke-WebRequest -Uri $DownloadUrl -OutFile $tmpZip -UseBasicParsing
+    } catch {
+        throw "Download failed from '$DownloadUrl'. Check that tag '$Version' and asset '$Archive' exist. Details: $($_.Exception.Message)"
     }
 
-    # --- Install ---
+    if (-not (Test-Path -LiteralPath $tmpZip) -or (Get-Item -LiteralPath $tmpZip).Length -eq 0) {
+        throw "Downloaded archive '$tmpZip' is missing or empty."
+    }
+
+    Write-Host "- Extracting archive..." -ForegroundColor Cyan
+    $extractDir = Join-Path $tmpDir "extracted"
+    New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+
+    try {
+        Expand-Archive -LiteralPath $tmpZip -DestinationPath $extractDir -Force
+    } catch {
+        throw "Failed to extract '$Archive': $($_.Exception.Message)"
+    }
+
+    $exe = Get-ChildItem -Path $extractDir -Filter "$Binary.exe" -Recurse -File | Select-Object -First 1
+    if (-not $exe) {
+        throw "Could not find '$Binary.exe' inside extracted archive '$Archive'."
+    }
+
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
     $dest = Join-Path $InstallDir "$Binary.exe"
-    Copy-Item -Path $exe.FullName -Destination $dest -Force
+    Copy-Item -LiteralPath $exe.FullName -Destination $dest -Force
 
+    if (-not (Test-Path -LiteralPath $dest)) {
+        throw "Failed to copy binary to '$dest'."
+    }
     Write-Host "- Installed to $dest" -ForegroundColor Green
 
-    # --- Add to user PATH if missing ---
-    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-    if ($userPath -notlike "*$InstallDir*") {
-        Write-Host "- Adding $InstallDir to user PATH..." -ForegroundColor Cyan
-        [Environment]::SetEnvironmentVariable(
-            "Path",
-            "$userPath;$InstallDir",
-            "User"
+    # --- 4. Safe User PATH Update (no leading/trailing ';' and no duplicates) ---
+    $normalizedInstallDir = $InstallDir.TrimEnd('\')
+    $rawUserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    $pathEntries = @()
+
+    if (-not [string]::IsNullOrWhiteSpace($rawUserPath)) {
+        $pathEntries = @(
+            $rawUserPath.Split(';') |
+            ForEach-Object { $_.Trim() } |
+            Where-Object { -not [string]::IsNullOrEmpty($_) }
         )
-        Write-Host "   Restart your terminal for PATH changes to take effect." -ForegroundColor Yellow
     }
 
-    # --- Verify ---
+    $alreadyInUserPath = $false
+    foreach ($entry in $pathEntries) {
+        if ($entry.TrimEnd('\').Equals($normalizedInstallDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $alreadyInUserPath = $true
+            break
+        }
+    }
+
+    if (-not $alreadyInUserPath) {
+        Write-Host "- Adding '$normalizedInstallDir' to User PATH..." -ForegroundColor Cyan
+        $updatedEntries = $pathEntries + $normalizedInstallDir
+        $newUserPath = $updatedEntries -join ';'
+        [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
+        Write-Host "  Updated persistent User PATH." -ForegroundColor Green
+    } else {
+        Write-Host "- '$normalizedInstallDir' is already in User PATH." -ForegroundColor DarkGray
+    }
+
+    # Also expose in current PowerShell session if missing
+    $sessionEntries = @(
+        ($env:Path -split ';') |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { -not [string]::IsNullOrEmpty($_) }
+    )
+    $inSessionPath = $false
+    foreach ($entry in $sessionEntries) {
+        if ($entry.TrimEnd('\').Equals($normalizedInstallDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $inSessionPath = $true
+            break
+        }
+    }
+    if (-not $inSessionPath) {
+        $env:Path = (($sessionEntries + $normalizedInstallDir) -join ';')
+    }
+
+    # --- 5. Verify Binary ---
+    Write-Host "- Verifying installation..." -ForegroundColor Cyan
     & $dest version
 } finally {
-    Remove-Item -Path $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $tmpDir) {
+        Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
